@@ -61,7 +61,7 @@ label{display:block;font-size:12px;font-weight:700;margin:12px 0 4px}
 .greet>*{position:relative;z-index:1}
 .greet h1{margin:2px 0 0;font-size:27px;font-weight:800;line-height:1.2}.greet small{opacity:.88}.gd{font-size:13px;opacity:.9}
 .gic{flex:none;margin-top:14px;filter:drop-shadow(0 0 16px #fde047aa)}
-.greet .out{position:absolute;top:10px;left:12px;background:#ffffff2e;border:0;color:#fff;border-radius:99px;padding:4px 12px;font-size:12px}
+.greet .out{position:absolute;top:10px;left:12px;background:#ffffff2e;border:0;color:#fff;border-radius:99px;padding:4px 12px;font-size:12px}.greet .out:disabled{opacity:.65;cursor:wait}
 .p-m{background:linear-gradient(135deg,#f59e0b,#f97316 50%,#ec4899)}
 .p-n{background:linear-gradient(135deg,#0ea5e9,#6366f1 70%,#8b5cf6)}
 .p-e{background:linear-gradient(135deg,#f97316,#c026d3 55%,#4338ca)}
@@ -224,6 +224,10 @@ const SUPABASE_URL="https://xeejgsheyykzqgxtdegw.supabase.co";
 const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhlZWpnc2hleXlrenFneHRkZWd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0NDA5ODUsImV4cCI6MjEwOTAxNjk4NX0.xMO09lH5m57fOuNE6Kl7Xhjpsv8rar88xeMH9nw6vWs";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
+// Session security: sign out after 30 minutes without activity.
+const INACTIVITY_TIMEOUT_MS=30*60*1000;
+const activityStorageKey=userId=>'budget_last_activity_'+userId;
+
 // ===== Helpers =====
 const CATS=[
 {id:'food',name:'מזון ומסעדות',icon:'🍔',t:'e'},{id:'groceries',name:'סופרמרקט וקניות',icon:'🛒',t:'e'},
@@ -362,7 +366,8 @@ function Dashboard({user}){
  useEffect(()=>{const i=setInterval(()=>setNow(new Date()),60000);return()=>clearInterval(i)},[]);
  const [nf,setNf]=useState('');const [nl,setNl]=useState('');
  const [txs,setTxs]=useState([]);const [budgets,setBudgets]=useState([]);const [catBudgets,setCatBudgets]=useState([]);
- const [err,setErr]=useState('');const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);
+ const [err,setErr]=useState('');const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);const [signingOut,setSigningOut]=useState(false);
+ const handleSignOut=async()=>{if(signingOut)return;setSigningOut(true);try{const{error}=await sb.auth.signOut({scope:'local'});if(error)throw error;}catch(e){setErr('ההתנתקות נכשלה: '+(e?.message||'שגיאה לא ידועה'));}finally{setSigningOut(false)}};
  const [q,setQ]=useState('');const [ft,setFt]=useState('all');const [fCat,setFCat]=useState('all');const [fPay,setFPay]=useState('all');
  const [editB,setEditB]=useState(false);const [bIn,setBIn]=useState('');
  const [modal,setModal]=useState(false);const [editingId,setEditingId]=useState(null);const [installments,setInstallments]=useState('1');
@@ -492,7 +497,7 @@ function Dashboard({user}){
  const catBudgetMap=Object.fromEntries(catBudgets.map(x=>[x.category,Number(x.amount)]));
 
  return <main className="app">
-  <div className={'greet '+P.c}><div><div className="gd">{dateStr}</div><h1>{P.t}{first?', '+first:''}</h1><small>מה קורה עם התקציב היום?</small></div><div className="gic">{P.sun?<Sun/>:<Moon/>}</div><button className="out" onClick={()=>sb.auth.signOut()}>יציאה</button></div>
+  <div className={'greet '+P.c}><div><div className="gd">{dateStr}</div><h1>{P.t}{first?', '+first:''}</h1><small>מה קורה עם התקציב היום?</small></div><div className="gic">{P.sun?<Sun/>:<Moon/>}</div><button type="button" className="out" onClick={handleSignOut} disabled={signingOut}>{signingOut?'מתנתק…':'יציאה'}</button></div>
   {!first&&<div className="card profile-card"><h3>איך לקרוא לך? 👋</h3><div className="two"><input className="fi" placeholder="שם פרטי" value={nf} onChange={e=>setNf(e.target.value)}/><input className="fi" placeholder="שם משפחה" value={nl} onChange={e=>setNl(e.target.value)}/></div><button className="btn" style={{marginTop:10}} onClick={saveName}>שמירה</button></div>}
   {err&&<div className="err global-error" role="alert">{err}<button className="x" onClick={()=>setErr('')} aria-label="סגירת הודעה">×</button></div>}
   <div className="bar"><div className="mn"><button onClick={()=>setYm(shiftYm(ym,-1))} aria-label="חודש קודם"><Chev dir="r"/></button><span>📅 {MON[+ym.slice(5)-1]} {ym.slice(0,4)}</span><button onClick={()=>setYm(shiftYm(ym,1))} aria-label="חודש הבא"><Chev dir="l"/></button></div><button className="add" onClick={openAdd}>＋ תנועה חדשה</button></div>
@@ -547,11 +552,77 @@ function Dashboard({user}){
 }
 function App(){
  const [user,setUser]=useState(null);const [ready,setReady]=useState(false);const [recovery,setRecovery]=useState(false);
+ // On every fresh page load, check the persisted last-activity timestamp before showing private data.
  useEffect(()=>{
-  sb.auth.getSession().then(({data})=>{setUser(data.session?data.session.user:null);setReady(true)});
-  const{data:{subscription}}=sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY')setRecovery(true);setUser(s?s.user:null)});
-  return()=>subscription.unsubscribe();
+  let alive=true;
+  const initialize=async()=>{
+   try{
+    const{data,error}=await sb.auth.getSession();
+    if(error)throw error;
+    const session=data?.session;
+    if(session){
+     const key=activityStorageKey(session.user.id);
+     const last=Number(localStorage.getItem(key));
+     if(last>0&&Date.now()-last>=INACTIVITY_TIMEOUT_MS){
+      await sb.auth.signOut({scope:'local'});
+      if(alive)setUser(null);
+     }else{
+      if(!last)localStorage.setItem(key,String(Date.now()));
+      if(alive)setUser(session.user);
+     }
+    }else if(alive)setUser(null);
+   }catch(e){console.error('Session initialization failed:',e);if(alive)setUser(null)}
+   finally{if(alive)setReady(true)}
+  };
+  initialize();
+  const{data:{subscription}}=sb.auth.onAuthStateChange((ev,s)=>{
+   if(ev==='INITIAL_SESSION')return; // getSession above performs the inactivity check first.
+   if(ev==='SIGNED_IN'&&s?.user)localStorage.setItem(activityStorageKey(s.user.id),String(Date.now()));
+   if(ev==='SIGNED_OUT'){
+    // Keep no stale activity timestamp for the account that just signed out.
+    try{const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('budget_last_activity_'))keys.push(k)}keys.forEach(k=>localStorage.removeItem(k))}catch{}
+   }
+   if(ev==='PASSWORD_RECOVERY')setRecovery(true);
+   setUser(s?s.user:null);
+  });
+  return()=>{alive=false;subscription.unsubscribe()};
  },[]);
+
+ // Track activity across tabs. If the browser is closed, the saved timestamp is checked on next launch.
+ useEffect(()=>{
+  if(!user?.id)return;
+  const key=activityStorageKey(user.id);
+  let last=Number(localStorage.getItem(key))||Date.now();
+  let lastPersist=last;
+  let timer=null;
+  const signOutForInactivity=async()=>{
+   try{await sb.auth.signOut({scope:'local'})}catch(e){console.error('Automatic sign-out failed:',e)}
+  };
+  const schedule=()=>{
+   if(timer)clearTimeout(timer);
+   const remaining=INACTIVITY_TIMEOUT_MS-(Date.now()-last);
+   if(remaining<=0){signOutForInactivity();return}
+   timer=setTimeout(signOutForInactivity,remaining);
+  };
+  const recordActivity=()=>{
+   const now=Date.now();
+   if(now-last>=INACTIVITY_TIMEOUT_MS){signOutForInactivity();return}
+   last=now;
+   if(now-lastPersist>=10000){localStorage.setItem(key,String(now));lastPersist=now}
+   schedule();
+  };
+  const onStorage=e=>{if(e.key===key&&e.newValue){const value=Number(e.newValue);if(value>last){last=value;lastPersist=value;schedule()}}};
+  const onVisible=()=>{if(document.visibilityState==='visible'){const stored=Number(localStorage.getItem(key));if(stored>last){last=stored;lastPersist=stored}if(Date.now()-last>=INACTIVITY_TIMEOUT_MS)signOutForInactivity();else schedule()}};
+  // Initialize a missing timestamp (existing users upgrading to this version get a fresh 30-minute window).
+  if(!Number(localStorage.getItem(key)))localStorage.setItem(key,String(last));
+  schedule();
+  const events=['pointerdown','keydown','touchstart','scroll','mousemove'];
+  events.forEach(event=>window.addEventListener(event,recordActivity,{passive:true}));
+  window.addEventListener('storage',onStorage);
+  document.addEventListener('visibilitychange',onVisible);
+  return()=>{if(timer)clearTimeout(timer);events.forEach(event=>window.removeEventListener(event,recordActivity));window.removeEventListener('storage',onStorage);document.removeEventListener('visibilitychange',onVisible)};
+ },[user?.id]);
+
  if(!ready)return <div className="spin">טוען…</div>;
  if(recovery&&user)return <NewPassword onDone={()=>setRecovery(false)}/>;
  return user?<Dashboard key={user.id} user={user}/>:<Auth/>;

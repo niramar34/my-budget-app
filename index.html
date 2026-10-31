@@ -8,7 +8,7 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   
-  <!-- React 18 & Babel להרצה עצמאית מלאה בדפדפן -->
+  <!-- React 18 & Babel להרצה עצמאית בדפדפן -->
   <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -23,7 +23,6 @@
 
   <style>
     body { font-family: 'Assistant', sans-serif; }
-    /* עיצוב פס גלילה אלגנטי */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -47,7 +46,7 @@
     const supabase = isSupabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     // ==========================================
-    // רכיבי אייקונים פנימיים (SVG עצמאי ומהיר)
+    // רכיבי אייקונים SVG מובנים
     // ==========================================
     const Icon = ({ path, className = "w-5 h-5", fill = "none" }) => (
       <svg className={className} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -111,7 +110,7 @@
       const [emailInput, setEmailInput] = useState('');
       const [passwordInput, setPasswordInput] = useState('');
 
-      // נתוני דמו מקומיים (במידה ועדיין לא הוגדר Supabase)
+      // נתוני דמו מקומיים (במידה ו-Supabase לא מוגדר)
       const [simulatedUserId, setSimulatedUserId] = useState('user-1');
       const [localDb, setLocalDb] = useState({
         'user-1': {
@@ -197,7 +196,6 @@
           .select('*')
           .order('date', { ascending: false });
         if (!error && data) {
-          // מיפוי נתונים לתאימות מושלמת
           setTransactions(data.map(t => ({
             id: t.id,
             type: t.type,
@@ -271,7 +269,12 @@
             description: newTx.note,
             date: newTx.date
           }]);
-          if (!error) fetchSupabaseData();
+          
+          if (error) {
+            alert("שגיאת שמירה מ-Supabase: " + error.message);
+            return;
+          }
+          fetchSupabaseData();
         } else if (user) {
           const item = { ...newTx, id: 'tx-' + Date.now() };
           setLocalDb(prev => ({
@@ -397,7 +400,7 @@
         );
       }
 
-      // מסך התחברות במידה ואינו מחובר
+      // מסך התחברות והרשמה (מותאם לזיהוי סיסמאות בדפדפן)
       if (!user) {
         return (
           <div class="min-h-screen bg-slate-50 flex items-center justify-center p-4">
@@ -416,26 +419,33 @@
                 </div>
               )}
 
-              <form onSubmit={handleAuthSubmit} class="space-y-4">
+              {/* טופס עם תמיכה מלאה בשמירת סיסמאות בכרום ובנייד */}
+              <form onSubmit={handleAuthSubmit} method="post" action="#" class="space-y-4">
                 <div>
-                  <label class="block text-xs font-bold mb-1 text-slate-700">כתובת אימייל</label>
+                  <label htmlFor="user-email" class="block text-xs font-bold mb-1 text-slate-700">כתובת אימייל</label>
                   <input
+                    id="user-email"
+                    name="username"
                     type="email"
+                    autoComplete="username"
                     required
                     value={emailInput}
                     onChange={e => setEmailInput(e.target.value)}
-                    class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition"
+                    class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition text-left"
                     placeholder="name@example.com"
                   />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold mb-1 text-slate-700">סיסמה</label>
+                  <label htmlFor="user-password" class="block text-xs font-bold mb-1 text-slate-700">סיסמה</label>
                   <input
+                    id="user-password"
+                    name="password"
                     type="password"
+                    autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
                     required
                     value={passwordInput}
                     onChange={e => setPasswordInput(e.target.value)}
-                    class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition"
+                    class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none text-sm transition text-left"
                     placeholder="••••••••"
                   />
                 </div>
@@ -498,7 +508,7 @@
             </div>
           </header>
 
-          {/* תוכן ראשי רחב (max-w-6xl) */}
+          {/* תוכן ראשי רחב ומרווח (max-w-6xl) */}
           <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
 
             {/* שורת הפרדת משתמשים */}
@@ -547,7 +557,7 @@
               </button>
             </div>
 
-            {/* כרטיסי מטריקות וסיכומים */}
+            {/* כרטיסי סיכום ומטריקות */}
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               
               {/* סה״כ הכנסות */}
@@ -850,7 +860,7 @@
 
           </main>
 
-          {/* מודאל הוספת תנועה עם בחירת קטגוריות מתקדמת */}
+          {/* מודאל הוספת תנועה עם רשת קטגוריות מעוצבת */}
           {isModalOpen && (
             <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4 overflow-y-auto">
               <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-100 overflow-hidden">
@@ -912,7 +922,7 @@
                     </div>
                   </div>
 
-                  {/* רשת בחירת קטגוריות מעוצבת */}
+                  {/* רשת בחירת קטגוריות */}
                   <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">קטגוריה</label>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto p-1.5 bg-slate-50 border border-slate-200 rounded-2xl">
@@ -938,7 +948,7 @@
                     </div>
                   </div>
 
-                  {/* הערה / תיאור */}
+                  {/* תיאור / הערה */}
                   <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">תיאור / הערה</label>
                     <input
@@ -978,7 +988,7 @@
                     </div>
                   </div>
 
-                  {/* כפתורי פעולה */}
+                  {/* כפתורי שמירה וביטול */}
                   <div class="pt-2 flex items-center justify-end gap-2">
                     <button
                       type="button"

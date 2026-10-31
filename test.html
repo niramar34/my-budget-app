@@ -68,7 +68,14 @@ label{display:block;font-size:12px;font-weight:700;margin:12px 0 4px}
 .cards .card:nth-child(1){background:linear-gradient(180deg,#05966918,var(--card) 70%);border-top:3px solid var(--in)}
 .cards .card:nth-child(2){background:linear-gradient(180deg,#e11d4814,var(--card) 70%);border-top:3px solid var(--ex)}
 .cards .card:nth-child(3){background:linear-gradient(180deg,#4f46e51a,var(--card) 70%);border-top:3px solid var(--ac)}
-.cards .card:nth-child(4){background:linear-gradient(180deg,#d9770618,var(--card) 70%);border-top:3px solid var(--warn)}
+.cards .card:nth-child(4){background:linear-gradient(180deg,#0ea5e91a,var(--card) 70%);border-top:3px solid #0ea5e9}
+.cards .card:nth-child(5){background:linear-gradient(180deg,#d9770618,var(--card) 70%);border-top:3px solid var(--warn)}
+.chipw{position:relative}.chipw>button:first-child{width:100%}
+.chips .dx{position:absolute;top:-6px;left:-6px;width:20px;height:20px;border-radius:50%;border:0;background:var(--ex);color:#fff;font-size:13px;line-height:1;padding:0;display:grid;place-items:center}
+.chips .newc{border-style:dashed;color:var(--ac);font-weight:700;text-align:center}
+.emo{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.emo button{font-size:22px;padding:6px;border-radius:10px;border:1px solid var(--ln);background:var(--card)}
+.emo button.on{border-color:var(--ac);background:#4f46e526}
 .mn button{width:40px;height:40px;border-radius:12px;border:1px solid var(--ln);background:var(--card);font-size:18px}
 .mn span{min-width:150px;text-align:center;font-weight:800;font-size:17px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
@@ -81,7 +88,7 @@ h3{font-size:14px;margin:0 0 10px}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.tools .fi{flex:1;min-width:130px;padding:8px 10px}
 .seg{display:flex;background:var(--soft);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;border:0;background:none;border-radius:9px;padding:6px 12px;font-size:13px}
-.seg button.on{background:var(--card);font-weight:800;box-shadow:0 1px 3px #0002}.seg .on.e{color:var(--ex)}.seg .on.i{color:var(--in)}
+.seg button.on{background:var(--card);font-weight:800;box-shadow:0 1px 3px #0002}.seg .on.e{color:var(--ex)}.seg .on.i{color:var(--in)}.seg .on.s{color:var(--ac)}.sv{color:var(--ac)}
 .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}.it:last-child{border:0}
 .ic{width:42px;height:42px;border-radius:13px;background:var(--soft);display:grid;place-items:center;font-size:20px;flex:none}
 .bd{flex:1;min-width:0}.bd b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bd small{color:var(--mut)}
@@ -116,7 +123,10 @@ const CATS=[
 {id:'housing',name:'דיור וחשבונות',icon:'🏠',t:'e'},{id:'transport',name:'רכב ותחבורה',icon:'🚗',t:'e'},
 {id:'shopping',name:'ביגוד וקניות',icon:'🛍️',t:'e'},{id:'entertainment',name:'פנאי ובילויים',icon:'🎬',t:'e'},
 {id:'health',name:'בריאות וספורט',icon:'💊',t:'e'},{id:'other',name:'אחר / שונות',icon:'🏷️',t:'e'},
-{id:'salary',name:'משכורת',icon:'💼',t:'i'},{id:'income_other',name:'הכנסה נוספת',icon:'💰',t:'i'}];
+{id:'salary',name:'משכורת',icon:'💼',t:'i'},{id:'income_other',name:'הכנסה נוספת',icon:'💰',t:'i'},
+{id:'savings',name:'חיסכון',icon:'🏦',t:'s'},{id:'invest',name:'השקעות',icon:'📈',t:'s'},{id:'emergency',name:'קרן חירום',icon:'🛟',t:'s'}];
+const TT={expense:'e',income:'i',saving:'s'};
+const EMO=['🛒','🍕','☕','🍺','🏠','💡','📱','🚌','⛽','✈️','🎓','📚','🎮','🎁','👶','🐶','💊','🏋️','💇','🧾','🔧','🏖️','💍','🚗','🛋️','🎵','📈','🏦','💰','🧸'];
 const PAYS=['כרטיס אשראי','מזומן','העברה בנקאית','ביט / PayBox','אחר'];
 const MON=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
 // תאריך לפי שעון מקומי (ולא UTC)
@@ -236,6 +246,9 @@ function Dashboard({user}){
  const [modal,setModal]=useState(false);
  const blank=()=>({type:'expense',amount:'',category:'groceries',date:todayStr(),note:'',pay:PAYS[0]});
  const [form,setForm]=useState(blank());
+ const [cust,setCust]=useState([]);const [newCat,setNewCat]=useState(null);
+ const allCats=useMemo(()=>CATS.concat(cust.map(c=>({id:'u:'+c.id,name:c.name,icon:c.icon,t:TT[c.type],type:c.type,custom:true,rid:c.id}))),[cust]);
+ const catOf=id=>allCats.find(c=>c.id===id)||{id,name:'קטגוריה שנמחקה',icon:'🏷️'};
 
  const load=useCallback(async()=>{
   const[y,m]=ym.split('-').map(Number);const end=shiftYm(ym,1)+'-01';
@@ -249,15 +262,18 @@ function Dashboard({user}){
  },[]);
  useEffect(()=>{load()},[load]);
  useEffect(()=>{loadB()},[loadB]);
+ const loadC=useCallback(async()=>{const{data,error}=await sb.from('categories').select('*').order('created_at');
+  if(error)setErr('טבלת הקטגוריות לא נמצאה. הרץ את migration2.sql ב-Supabase.');else setCust(data)},[]);
+ useEffect(()=>{loadC()},[loadC]);
 
  // יעד התקציב החל מהחודש האחרון שהוגדר עד החודש המוצג
  const budget=useMemo(()=>{const b=budgets.filter(x=>x.month<=ym).sort((a,b)=>b.month.localeCompare(a.month))[0];return b?Number(b.amount):0},[budgets,ym]);
 
- const S=useMemo(()=>{let inc=0,exp=0,n=0;const by={};
-  txs.forEach(t=>{if(t.type==='income')inc+=t.amount;else{exp+=t.amount;n++;by[t.category]=(by[t.category]||0)+t.amount}});
+ const S=useMemo(()=>{let inc=0,exp=0,sv=0,n=0;const by={};
+  txs.forEach(t=>{if(t.type==='income')inc+=t.amount;else if(t.type==='saving')sv+=t.amount;else{exp+=t.amount;n++;by[t.category]=(by[t.category]||0)+t.amount}});
   const pct=budget>0?Math.min(100,Math.round(exp/budget*100)):0;
-  return{inc,exp,n,by,net:inc-exp,pct,over:budget>0&&exp>budget}},[txs,budget]);
- const shown=useMemo(()=>{const s=q.trim().toLowerCase();return txs.filter(t=>(ft==='all'||t.type===ft)&&(!s||t.note.toLowerCase().includes(s)||catOf(t.category).name.toLowerCase().includes(s)))},[txs,q,ft]);
+  return{inc,exp,sv,n,by,net:inc-exp-sv,pct,over:budget>0&&exp>budget}},[txs,budget]);
+ const shown=useMemo(()=>{const s=q.trim().toLowerCase();return txs.filter(t=>(ft==='all'||t.type===ft)&&(!s||t.note.toLowerCase().includes(s)||catOf(t.category).name.toLowerCase().includes(s)))},[txs,q,ft,allCats]);
 
  const saveBudget=async()=>{const v=Number(bIn);if(!(v>0))return;
   const{error}=await sb.from('budgets').upsert({user_id:user.id,month:ym,amount:v},{onConflict:'user_id,month'});
@@ -267,6 +283,17 @@ function Dashboard({user}){
   if(error)return setErr('שמירת התנועה נכשלה: '+error.message);
   setModal(false);const m=form.date.slice(0,7);setForm(blank());
   if(m!==ym)setYm(m);else load();};
+ const addCat=async()=>{const nm=newCat.name.trim();if(!nm)return;
+  const{data,error}=await sb.from('categories').insert([{user_id:user.id,name:nm,icon:newCat.icon,type:form.type}]).select().single();
+  if(error)return setErr(error.code==='23505'?'כבר קיימת קטגוריה בשם הזה':'יצירת הקטגוריה נכשלה');
+  setErr('');setNewCat(null);await loadC();setForm(f=>({...f,category:'u:'+data.id}))};
+ const delCat=async c=>{if(!confirm('למחוק את הקטגוריה ״'+c.name+'״? תנועות קיימות יועברו לקטגוריה כללית.'))return;
+  const fb={expense:'other',income:'income_other',saving:'savings'}[c.type];
+  const a=await sb.from('transactions').update({category:fb}).eq('category',c.id);
+  if(a.error)return setErr('המחיקה נכשלה');
+  const b=await sb.from('categories').delete().eq('id',c.rid);
+  if(b.error)return setErr('המחיקה נכשלה');
+  setForm(f=>f.category===c.id?{...f,category:fb}:f);await loadC();load()};
  const del=async id=>{if(!confirm('למחוק את התנועה?'))return;
   const{error}=await sb.from('transactions').delete().eq('id',id);if(error)setErr('המחיקה נכשלה');else load();};
 
@@ -298,7 +325,8 @@ function Dashboard({user}){
   <div className="cards">
    <div className="card"><small>סה״כ הכנסות</small><strong className="in">{money(S.inc)}</strong></div>
    <div className="card"><small>סה״כ הוצאות</small><strong className="ex">{money(S.exp)}</strong></div>
-   <div className="card"><small>מאזן נטו</small><strong className={S.net>=0?'in':'ex'}>{money(S.net)}</strong><small>{S.net>=0?'חיסכון חודשי חיובי':'ההוצאות גבוהות מההכנסות'}</small></div>
+   <div className="card"><small>חיסכון והשקעות</small><strong className="sv">{money(S.sv)}</strong><small>{S.inc>0&&S.sv>0?Math.round(S.sv/S.inc*100)+'% מההכנסות':'הפקדות החודש'}</small></div>
+   <div className="card"><small>מאזן נטו</small><strong className={S.net>=0?'in':'ex'}>{money(S.net)}</strong><small>{S.net>=0?'נשאר אחרי הוצאות וחיסכון':'ההוצאות והחיסכון גבוהים מההכנסות'}</small></div>
    <div className="card"><small>🎯 יעד הוצאות חודשי <button className="lnk" onClick={()=>{setBIn(budget||'');setEditB(!editB)}}>{editB?'ביטול':'ערוך'}</button></small>
     {editB?<div className="tools" style={{marginTop:8}}><input className="fi ltr" type="number" inputMode="numeric" value={bIn} onChange={e=>setBIn(e.target.value)} placeholder="סכום"/><button className="lnk" onClick={saveBudget}>שמור</button></div>
     :<><strong>{budget?money(budget):'לא הוגדר'}</strong>
@@ -317,12 +345,12 @@ function Dashboard({user}){
    </div>
    <div className="card"><h3>תנועות בחודש זה ({shown.length})</h3>
     <div className="tools"><input className="fi" placeholder="חיפוש לפי תיאור או קטגוריה…" value={q} onChange={e=>setQ(e.target.value)}/>
-     <div className="seg">{[['all','הכל',''],['expense','הוצאות','e'],['income','הכנסות','i']].map(([k,l,c])=><button key={k} className={ft===k?'on '+c:''} onClick={()=>setFt(k)}>{l}</button>)}</div></div>
+     <div className="seg">{[['all','הכל',''],['expense','הוצאות','e'],['income','הכנסות','i'],['saving','חיסכון','s']].map(([k,l,c])=><button key={k} className={ft===k?'on '+c:''} onClick={()=>setFt(k)}>{l}</button>)}</div></div>
     {loading?<p className="msg">טוען…</p>:!shown.length?<p className="msg">לא נמצאו תנועות. לחץ על ״תנועה חדשה״ כדי להתחיל.</p>
-    :shown.map(t=>{const c=catOf(t.category),inc=t.type==='income';return <div className="it" key={t.id}>
+    :shown.map(t=>{const c=catOf(t.category),inc=t.type==='income',sav=t.type==='saving';return <div className="it" key={t.id}>
      <div className="ic">{c.icon}</div>
      <div className="bd"><b>{t.note||c.name}</b><small>{c.name} · {fmtDate(t.date)}{t.pay?' · '+t.pay:''}</small></div>
-     <span className={inc?'in':'ex'}>{inc?'+':'−'} {money(t.amount)}</span>
+     <span className={inc?'in':sav?'sv':'ex'}>{inc?'+ ':sav?'':'− '}{money(t.amount)}</span>
      <button className="x" onClick={()=>del(t.id)} title="מחק" aria-label="מחק תנועה">🗑</button></div>})}
    </div>
   </div>
@@ -330,14 +358,23 @@ function Dashboard({user}){
 
   {modal&&<div className="ov" onClick={e=>e.target===e.currentTarget&&setModal(false)}><div className="sheet">
    <div className="hd"><span>הוספת תנועה חדשה</span><button className="x" onClick={()=>setModal(false)} aria-label="סגור">✕</button></div>
+   {err&&<div className="err">{err}</div>}
    <form onSubmit={save}>
     <div className="seg">
-     <button type="button" className={form.type==='expense'?'on e':''} onClick={()=>setForm({...form,type:'expense',category:'groceries'})}>הוצאה</button>
-     <button type="button" className={form.type==='income'?'on i':''} onClick={()=>setForm({...form,type:'income',category:'salary'})}>הכנסה</button></div>
+     <button type="button" className={form.type==='expense'?'on e':''} onClick={()=>{setNewCat(null);setForm({...form,type:'expense',category:'groceries'})}}>הוצאה</button>
+     <button type="button" className={form.type==='income'?'on i':''} onClick={()=>{setNewCat(null);setForm({...form,type:'income',category:'salary'})}}>הכנסה</button>
+     <button type="button" className={form.type==='saving'?'on s':''} onClick={()=>{setNewCat(null);setForm({...form,type:'saving',category:'savings'})}}>חיסכון</button></div>
     <label>סכום (₪)</label>
     <input className="fi amt ltr" type="number" step="any" min="0.01" inputMode="decimal" required autoFocus placeholder="0.00" value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})}/>
     <label>קטגוריה</label>
-    <div className="chips">{CATS.filter(c=>c.t===(form.type==='income'?'i':'e')).map(c=><button type="button" key={c.id} className={form.category===c.id?'on':''} onClick={()=>setForm({...form,category:c.id})}>{c.icon} {c.name}</button>)}</div>
+    <div className="chips">{allCats.filter(c=>c.t===TT[form.type]).map(c=><div className="chipw" key={c.id}><button type="button" className={form.category===c.id?'on':''} onClick={()=>setForm({...form,category:c.id})}>{c.icon} {c.name}</button>{c.custom&&<button type="button" className="dx" aria-label="מחק קטגוריה" onClick={()=>delCat(c)}>×</button>}</div>)}
+     <button type="button" className="newc" onClick={()=>setNewCat({name:'',icon:'🛒'})}>＋ קטגוריה חדשה</button></div>
+    {newCat&&<div className="card" style={{marginTop:8,background:'var(--soft)'}}>
+     <input className="fi" placeholder="שם הקטגוריה" maxLength={24} value={newCat.name} onChange={e=>setNewCat({...newCat,name:e.target.value})}/>
+     <label>בחר אייקון</label>
+     <div className="emo">{EMO.map(e=><button type="button" key={e} className={newCat.icon===e?'on':''} onClick={()=>setNewCat({...newCat,icon:e})}>{e}</button>)}</div>
+     <div className="two" style={{marginTop:10}}><button type="button" className="btn" style={{marginTop:0}} onClick={addCat}>הוספה {newCat.icon}</button>
+      <button type="button" className="btn" style={{marginTop:0,background:'var(--soft)',color:'var(--tx)'}} onClick={()=>setNewCat(null)}>ביטול</button></div></div>}
     <label>תיאור / הערה</label>
     <input className="fi" placeholder="לדוגמה: קניות שבועיות, תדלוק…" value={form.note} onChange={e=>setForm({...form,note:e.target.value})}/>
     <div className="two"><div><label>תאריך</label><input className="fi" type="date" required value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/></div>

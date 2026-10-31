@@ -126,6 +126,57 @@ html{scroll-behavior:smooth}body{min-width:320px;overflow-x:hidden}button:focus-
 @media(max-width:370px){.cards{grid-template-columns:1fr 1fr}.feature-grid{grid-template-columns:1fr}.gic{display:none}.mn span{font-size:15px}.row-actions .x{padding:5px}.it{grid-template-columns:32px minmax(0,1fr) auto}.it .ic{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
+
+/* ===== ניתוח פיננסי: השוואת חודשים ומגמות ===== */
+.analysis-card{margin:12px 0 14px;padding:16px;background:var(--card);}
+.analysis-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.analysis-title h3{font-size:16px;margin:0}
+.analysis-title small{color:var(--mut);font-size:12px}
+.analysis-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--soft);border:1px solid var(--ln);border-radius:13px;margin-bottom:12px}
+.analysis-tabs button{border:0;background:transparent;color:var(--mut);border-radius:10px;padding:9px 12px;font-weight:700}
+.analysis-tabs button.active{background:var(--card);color:var(--tx);box-shadow:0 1px 4px #0002}
+.analysis-ranges{display:flex;gap:8px;margin:0 0 14px}
+.analysis-ranges button{flex:1;border:1px solid var(--ln);background:transparent;border-radius:11px;padding:8px 10px;color:var(--mut);font-weight:700}
+.analysis-ranges button.active{background:var(--soft);border-color:var(--ac);color:var(--tx)}
+.analysis-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.analysis-summary-item{background:var(--soft);border-radius:12px;padding:10px;min-width:0}
+.analysis-summary-item small{display:block;color:var(--mut);font-size:11px}
+.analysis-summary-item strong{display:block;font-size:clamp(14px,2.3vw,19px);overflow-wrap:anywhere;line-height:1.4}
+.analysis-summary-item.income strong{color:var(--in)}
+.analysis-summary-item.recurring strong{color:#e87972}
+.analysis-summary-item.other strong{color:#96717b}
+.analysis-subtitle{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 6px;font-size:13px;font-weight:700}
+.analysis-subtitle small{font-size:11px;color:var(--mut);font-weight:400}
+.analysis-chart-wrap{overflow-x:auto;overflow-y:hidden;direction:ltr;overscroll-behavior-x:contain;padding:8px 2px 2px;-webkit-overflow-scrolling:touch}
+.analysis-chart{display:flex;align-items:stretch;gap:10px;min-width:100%;width:max-content;direction:ltr}
+.analysis-month{width:48px;flex:0 0 48px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.analysis-month-bars{height:174px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:0 3px 1px;border-bottom:1px solid var(--ln);background:repeating-linear-gradient(to top,transparent 0,transparent 42px,var(--ln) 43px,transparent 44px)}
+.analysis-bar{width:12px;max-width:15px;flex:1 1 0;min-height:0;border-radius:5px 5px 1px 1px;transition:height .2s ease;align-self:flex-end}
+.analysis-bar.income{background:#68bdb3}
+.analysis-bar.recurring{background:#e87972}
+.analysis-bar.other{background:#80545e}
+.analysis-month small{font-size:11px;color:var(--mut);white-space:nowrap;direction:rtl}
+.analysis-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.analysis-legend-item{display:grid;grid-template-columns:12px minmax(0,1fr);column-gap:7px;align-items:center;min-width:0}
+.analysis-legend-item i{width:11px;height:11px;border-radius:50%;grid-row:span 2}
+.analysis-legend-item span{font-size:12px;color:var(--mut);white-space:nowrap}
+.analysis-legend-item strong{font-size:13px;overflow-wrap:anywhere}
+.analysis-legend-item.income i{background:#68bdb3}
+.analysis-legend-item.recurring i{background:#e87972}
+.analysis-legend-item.other i{background:#80545e}
+.analysis-empty{padding:24px 8px;text-align:center;color:var(--mut);font-size:13px}
+.analysis-monthly-note{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--soft);border-radius:12px;font-size:12px;margin-top:10px}
+.analysis-monthly-note strong{font-size:13px}
+.analysis-monthly-note .positive{color:var(--in)}
+.analysis-monthly-note .negative{color:var(--ex)}
+.analysis-switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--ln);margin:16px -16px -16px;padding:13px 16px;border-radius:0 0 18px 18px;font-size:13px}
+.analysis-switch{width:48px;height:27px;border:0;border-radius:99px;background:var(--ln);padding:3px;display:flex;align-items:center;justify-content:flex-start;transition:background .2s;flex:none}
+.analysis-switch i{width:21px;height:21px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform .2s}
+.analysis-switch.on{background:var(--ac)}
+.analysis-switch.on i{transform:translateX(-21px)}
+@media(max-width:760px){.analysis-card{padding:13px}.analysis-summary{gap:6px}.analysis-summary-item{padding:8px}.analysis-chart{gap:8px}.analysis-month{width:46px;flex-basis:46px}.analysis-legend{grid-template-columns:repeat(2,minmax(0,1fr))}.analysis-legend-item:first-child{grid-column:1/-1}.analysis-switch-row{margin:14px -13px -13px;padding:12px 13px}}
+@media(max-width:380px){.analysis-title{align-items:flex-start;flex-direction:column;gap:3px}.analysis-summary-item strong{font-size:14px}.analysis-month-bars{height:155px}.analysis-bar{width:10px}.analysis-ranges button{padding:7px 5px;font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -270,7 +321,7 @@ function Dashboard({user}){
  const [cust,setCust]=useState([]);const [newCat,setNewCat]=useState(null);
  const [goals,setGoals]=useState([]);const [savingsRows,setSavingsRows]=useState([]);const [goalModal,setGoalModal]=useState(false);const [goalForm,setGoalForm]=useState({name:'',target_amount:'',category:'savings'});
  const [recurring,setRecurring]=useState([]);const [recurringModal,setRecurringModal]=useState(false);const [recForm,setRecForm]=useState({description:'',amount:'',category:'housing',day_of_month:'1',payment_method:PAYS[0],start_month:todayStr().slice(0,7)});
- const [trend,setTrend]=useState([]);const [catBudgetInputs,setCatBudgetInputs]=useState({});
+ const [analysisRows,setAnalysisRows]=useState([]);const [analysisTab,setAnalysisTab]=useState('trends');const [analysisRange,setAnalysisRange]=useState(12);const [expensesOnly,setExpensesOnly]=useState(false);const [catBudgetInputs,setCatBudgetInputs]=useState({});
  const [showBudgetDetails,setShowBudgetDetails]=useState(false);
  useEffect(()=>{if(modal||goalModal||recurringModal){const old=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=old}}},[modal,goalModal,recurringModal]);
  const allCats=useMemo(()=>CATS.concat(cust.map(c=>({id:'u:'+c.id,name:c.name,icon:c.icon,t:TT[c.type],type:c.type,custom:true,rid:c.id}))),[cust]);
@@ -290,7 +341,7 @@ function Dashboard({user}){
  const loadGoals=useCallback(async()=>{const{data,error}=await sb.from('savings_goals').select('*').eq('user_id',user.id).eq('is_active',true).order('created_at');if(error){if(error.code!=='42P01')setErr('שגיאה בטעינת יעדי חיסכון: '+error.message)}else setGoals(data||[])},[user.id]);
  const loadSavings=useCallback(async()=>{const{data,error}=await sb.from('transactions').select('amount,category,date,goal_id').eq('user_id',user.id).eq('type','saving');if(error){if(error.code!=='42703')setErr('שגיאה בטעינת הפקדות לחיסכון: '+error.message)}else setSavingsRows(data||[])},[user.id]);
  const loadRecurring=useCallback(async()=>{const{data,error}=await sb.from('recurring_transactions').select('*').eq('user_id',user.id).order('created_at',{ascending:false});if(error){if(error.code!=='42P01')setErr('שגיאה בטעינת הוצאות קבועות: '+error.message)}else setRecurring(data||[])},[user.id]);
- const loadTrend=useCallback(async()=>{const start=shiftYm(ym,-5)+'-01',end=shiftYm(ym,1)+'-01';const{data,error}=await sb.from('transactions').select('amount,date,type').eq('user_id',user.id).eq('type','expense').gte('date',start).lt('date',end);if(!error){const map={};for(let i=5;i>=0;i--){const key=shiftYm(ym,-i);map[key]=0}(data||[]).forEach(x=>{const k=(x.date||'').slice(0,7);if(map[k]!==undefined)map[k]+=Number(x.amount)});setTrend(Object.entries(map).map(([month,amount])=>({month,amount})))}},[ym,user.id]);
+ const loadTrend=useCallback(async()=>{const start=shiftYm(ym,-11)+'-01',end=shiftYm(ym,1)+'-01';const{data,error}=await sb.from('transactions').select('amount,date,type,recurring_transaction_id').eq('user_id',user.id).gte('date',start).lt('date',end).order('date',{ascending:true});if(error){setAnalysisRows([]);setErr('טעינת נתוני ההשוואה נכשלה: '+error.message)}else{setAnalysisRows(data||[])}},[ym,user.id]);
  useEffect(()=>{loadTx();loadB();loadCB();loadC();loadGoals();loadSavings();loadRecurring();loadTrend()},[loadTx,loadB,loadCB,loadC,loadGoals,loadSavings,loadRecurring,loadTrend]);
 
  // Backfill all due recurring transactions once the app loads. The unique index makes this idempotent.
@@ -355,8 +406,19 @@ function Dashboard({user}){
  const first=(user.user_metadata&&user.user_metadata.first_name)||'';const h=now.getHours();const P=h>=5&&h<12?{t:'בוקר טוב',c:'p-m',sun:true}:h>=12&&h<17?{t:'צהריים טובים',c:'p-n',sun:true}:h>=17&&h<21?{t:'ערב טוב',c:'p-e',sun:false}:{t:'לילה טוב',c:'p-ni',sun:false};
  const dateStr=now.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
  const saveName=async()=>{if(!nf.trim())return;const{error}=await sb.auth.updateUser({data:{first_name:nf.trim(),last_name:nl.trim()}});if(error)setErr('שמירת השם נכשלה: '+error.message);else setNf('')};
- const cats=Object.entries(S.by).sort((a,b)=>b[1]-a[1]);const previousMonth=shiftYm(ym,-1);const prevExp=trend.find(x=>x.month===previousMonth)?.amount||0;const maxTrend=Math.max(1,...trend.map(x=>x.amount));
+ const cats=Object.entries(S.by).sort((a,b)=>b[1]-a[1]);const previousMonth=shiftYm(ym,-1);
  const monthLabel=m=>MON[Number(m.slice(5,7))-1]+' '+m.slice(2,4);
+ const monthShort=m=>MON[Number(m.slice(5,7))-1].slice(0,3);
+ const analysisMonthMap=useMemo(()=>{const map={};analysisRows.forEach(t=>{const m=(t.date||'').slice(0,7);if(!m)return;if(!map[m])map[m]={income:0,recurring:0,other:0};const amount=Number(t.amount)||0;if(t.type==='income')map[m].income+=amount;else if(t.type==='expense'){if(t.recurring_transaction_id)map[m].recurring+=amount;else map[m].other+=amount}});return map},[analysisRows]);
+ const statsForMonth=m=>analysisMonthMap[m]||{income:0,recurring:0,other:0};
+ const currentAnalysis=statsForMonth(ym),previousAnalysis=statsForMonth(previousMonth);
+ const analysisMonths=useMemo(()=>{const count=analysisTab==='monthly'?2:analysisRange;return Array.from({length:count},(_,i)=>shiftYm(ym,count-1-i))},[analysisTab,analysisRange,ym]);
+ const analysisChartData=useMemo(()=>analysisMonths.map(month=>({month,...(analysisMonthMap[month]||{income:0,recurring:0,other:0})})),[analysisMonths,analysisMonthMap]);
+ const analysisTotals=useMemo(()=>analysisChartData.reduce((a,m)=>({income:a.income+m.income,recurring:a.recurring+m.recurring,other:a.other+m.other}),{income:0,recurring:0,other:0}),[analysisChartData]);
+ const legendTotals=analysisTab==='monthly'?currentAnalysis:analysisTotals;
+ const chartMax=Math.max(1,...analysisChartData.flatMap(m=>expensesOnly?[m.recurring,m.other]:[m.income,m.recurring,m.other]));
+ const currentTotalExpense=currentAnalysis.recurring+currentAnalysis.other,previousTotalExpense=previousAnalysis.recurring+previousAnalysis.other;
+ const expenseChange=previousTotalExpense>0?Math.round((currentTotalExpense-previousTotalExpense)/previousTotalExpense*100):null;
  const catBudgetMap=Object.fromEntries(catBudgets.map(x=>[x.category,Number(x.amount)]));
 
  return <main className="app">
@@ -369,10 +431,18 @@ function Dashboard({user}){
    <div className="card budget-card"><small>🎯 יעד הוצאות חודשי <button className="lnk" onClick={()=>{setBIn(budget||'');setEditB(!editB)}}>{editB?'ביטול':'ערוך'}</button></small>{editB?<div className="tools budget-edit"><input className="fi ltr" type="number" min="1" inputMode="decimal" value={bIn} onChange={e=>setBIn(e.target.value)} placeholder="סכום"/><button className="lnk" onClick={saveBudget}>שמור</button></div>:<><strong>{budget?money(budget):'לא הוגדר'}</strong>{budget>0&&<><div className="pb"><i style={{width:Math.min(100,S.pct)+'%',background:S.over?'var(--ex)':S.pct>80?'var(--warn)':'var(--ac)'}}/></div><small>{S.over?'חריגה של '+money(S.exp-budget):'נותרו '+money(budget-S.exp)} ({S.pct}%)</small></>}</>}</div>
   </div>
 
-  <div className="feature-grid">
-   <section className="card"><div className="section-head"><h3>📊 הוצאות לפי קטגוריה</h3></div>{!cats.length?<p className="msg">אין הוצאות בחודש הזה</p>:cats.map(([id,a])=>{const c=catOf(id),p=S.exp?Math.round(a/S.exp*100):0;return <div className="cat" key={id}><div><span>{c.icon} {c.name}</span><b>{money(a)} <small>({p}%)</small></b></div><div className="pb"><i style={{width:p+'%',background:'var(--ac)'}}/></div></div>})}{S.n>0&&<small className="muted">הוצאה ממוצעת לפעולה: <b>{money(S.exp/S.n)}</b></small>}</section>
-   <section className="card"><div className="section-head"><h3>📈 השוואה לחודש קודם</h3><small>{monthLabel(previousMonth)}</small></div><div className="compare-main"><div><small>החודש</small><strong>{money(S.exp)}</strong></div><div><small>חודש קודם</small><strong>{money(prevExp)}</strong></div></div>{prevExp>0?<p className={S.exp>prevExp?'trend-down':'trend-up'}>{S.exp>prevExp?'▲ עלייה של ':'▼ ירידה של '}{Math.abs(Math.round((S.exp-prevExp)/prevExp*100))}% בהוצאות</p>:<p className="muted">אין נתוני השוואה לחודש הקודם</p>}<div className="trend-bars">{trend.map(t=><div className="trend-col" key={t.month}><div className="trend-value">{t.amount?Math.round(t.amount):'—'}</div><div className="trend-track"><i style={{height:Math.max(3,(t.amount/maxTrend)*100)+'%'}}/></div><small>{monthLabel(t.month).split(' ')[0].slice(0,3)}</small></div>)}</div></section>
-  </div>
+  <section className="card" style={{marginBottom:12}}><div className="section-head"><h3>📊 הוצאות לפי קטגוריה</h3><small className="muted">{monthLabel(ym)}</small></div>{!cats.length?<p className="msg compact">אין הוצאות בחודש הזה</p>:cats.map(([id,a])=>{const c=catOf(id),p=S.exp?Math.round(a/S.exp*100):0;return <div className="cat" key={id}><div><span>{c.icon} {c.name}</span><b>{money(a)} <small>({p}%)</small></b></div><div className="pb"><i style={{width:p+'%',background:'var(--ac)'}}/></div></div>})}{S.n>0&&<small className="muted">הוצאה ממוצעת לפעולה: <b>{money(S.exp/S.n)}</b></small>}</section>
+
+  <section className="card analysis-card" aria-label="ניתוח פיננסי והשוואה בין חודשים">
+   <div className="analysis-title"><h3>📈 ניתוח פיננסי</h3><small>{analysisTab==='monthly'?'השוואה לחודש הקודם':'מגמות לאורך זמן'}</small></div>
+   <div className="analysis-tabs" role="tablist" aria-label="תצוגת ניתוח"><button type="button" role="tab" aria-selected={analysisTab==='monthly'} className={analysisTab==='monthly'?'active':''} onClick={()=>setAnalysisTab('monthly')}>חודשי</button><button type="button" role="tab" aria-selected={analysisTab==='trends'} className={analysisTab==='trends'?'active':''} onClick={()=>setAnalysisTab('trends')}>מגמות</button></div>
+   {analysisTab==='trends'&&<div className="analysis-ranges" aria-label="טווח השוואה">{[3,6,12].map(n=><button type="button" key={n} className={analysisRange===n?'active':''} aria-pressed={analysisRange===n} onClick={()=>setAnalysisRange(n)}>{n} חודשים</button>)}</div>}
+   {analysisTab==='monthly'&&<><div className="analysis-subtitle"><span>{monthLabel(ym)} לעומת {monthLabel(previousMonth)}</span><small>הכנסות והוצאות</small></div><div className="analysis-summary"><div className="analysis-summary-item income"><small>הכנסות החודש</small><strong>{money(currentAnalysis.income)}</strong></div><div className="analysis-summary-item recurring"><small>הוצאות קבועות</small><strong>{money(currentAnalysis.recurring)}</strong></div><div className="analysis-summary-item other"><small>הוצאות אחרות</small><strong>{money(currentAnalysis.other)}</strong></div></div><div className="analysis-monthly-note"><span>שינוי בהוצאות לעומת החודש הקודם</span>{expenseChange===null?<strong>אין נתוני השוואה</strong>:<strong className={expenseChange>0?'negative':expenseChange<0?'positive':''}>{expenseChange>0?'▲ ':expenseChange<0?'▼ ':'='}{Math.abs(expenseChange)}%</strong>}</div></>}
+   {analysisTab==='trends'&&<div className="analysis-subtitle"><span>הכנסות מול הוצאות</span><small>{monthLabel(analysisMonths[0])} – {monthLabel(ym)}</small></div>}
+   {analysisChartData.every(m=>m.income===0&&m.recurring===0&&m.other===0)?<div className="analysis-empty">אין נתונים להצגה בטווח שנבחר.</div>:<div className="analysis-chart-wrap" role="img" aria-label={analysisTab==='monthly'?'השוואת הכנסות והוצאות בין החודש הנבחר לחודש הקודם':'גרף הכנסות והוצאות לפי חודשים'}><div className="analysis-chart">{analysisChartData.map(m=>{const bars=[...(expensesOnly?[]:[{key:'income',value:m.income,label:'הכנסות'}]),{key:'recurring',value:m.recurring,label:'הוצאות קבועות'},{key:'other',value:m.other,label:'הוצאות אחרות'}];return <div className="analysis-month" key={m.month}><div className="analysis-month-bars">{bars.map(b=><div key={b.key} className={'analysis-bar '+b.key} style={{height:b.value>0?Math.max(2,(b.value/chartMax)*100)+'%':'0%'}} title={b.label+': '+money(b.value)+' · '+monthLabel(m.month)} aria-label={b.label+' '+money(b.value)}/>)}</div><small>{monthShort(m.month)}</small></div>})}</div></div>}
+   <div className="analysis-legend">{!expensesOnly&&<div className="analysis-legend-item income"><i/><span>הכנסות</span><strong>{money(legendTotals.income)}</strong></div>}<div className="analysis-legend-item recurring"><i/><span>הוצאות קבועות</span><strong>{money(legendTotals.recurring)}</strong></div><div className="analysis-legend-item other"><i/><span>הוצאות אחרות</span><strong>{money(legendTotals.other)}</strong></div></div>
+   <div className="analysis-switch-row"><span>הצג הוצאות בלבד</span><button type="button" className={'analysis-switch '+(expensesOnly?'on':'')} role="switch" aria-checked={expensesOnly} aria-label="הצג הוצאות בלבד" onClick={()=>setExpensesOnly(v=>!v)}><i/></button></div>
+  </section>
 
   <section className="card category-budget-section"><div className="section-head"><div><h3>🎯 תקציב לפי קטגוריה</h3><small className="muted">הגדרה חודשית ל-{MON[+ym.slice(5)-1]}</small></div><button className="lnk" onClick={()=>setShowBudgetDetails(!showBudgetDetails)}>{showBudgetDetails?'סגור':'הגדר תקציבים'}</button></div>
    {expenseCats.map(c=>{const spent=S.by[c.id]||0,limit=catBudgetMap[c.id],pct=limit?Math.round(spent/limit*100):0;return <div className="cat-budget-row" key={c.id}><div className="cat-budget-top"><span>{c.icon} {c.name}</span>{limit?<b className={pct>100?'ex':pct>80?'warn':'in'}>{money(spent)} / {money(limit)} · {pct}%</b>:<small className="muted">לא הוגדר תקציב</small>}</div>{limit&&<div className="pb"><i style={{width:Math.min(100,pct)+'%',background:pct>100?'var(--ex)':pct>80?'var(--warn)':'var(--in)'}}/></div>}{showBudgetDetails&&<div className="cat-budget-edit"><input className="fi ltr" type="number" min="1" placeholder="תקציב חודשי" value={catBudgetInputs[c.id]||''} onChange={e=>setCatBudgetInputs(p=>({...p,[c.id]:e.target.value}))}/><button className="small-btn" onClick={()=>saveCategoryBudget(c.id)}>שמירה</button></div>}</div>})}

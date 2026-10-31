@@ -28,7 +28,7 @@
     // הגדרת המפתחות מ-Supabase
     const SUPABASE_URL = "https://xeejgsheyykzqgxtdegw.supabase.co";
     // הדבק כאן את מפתח ה-anon שהעתקת (מתחיל ב-eyJhbGci...)
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhlZWpnc2hleXlrenFneHRkZWd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDYwOTg1MTUsImV4cCI6MjA2MTY3NDUxNX0.YOUR_KEY_HERE";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhlZWpnc2hleXlrenFneHRkZWd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDYwOTg1MTUsImV4cCI6MjA2MTY3NDUxNX0.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhlZWpnc2hleXlrenFneHRkZWd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0NDA5ODUsImV4cCI6MjEwOTAxNjk4NX0.xMO09lH5m57fOuNE6Kl7Xhjpsv8rar88xeMH9nw6vWs";
 
     const supabase = (SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("YOUR_KEY"))
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)

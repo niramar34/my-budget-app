@@ -219,7 +219,19 @@ html{scroll-behavior:smooth}body{min-width:320px;overflow-x:hidden}button:focus-
 }
 
 /* v7 */
-.datef{display:grid;grid-template-columns:.8fr 1.5fr 1fr;gap:6px}.datef .fi{padding:10px 6px}
+.datebtn{display:flex;align-items:center;gap:8px;text-align:right;cursor:pointer;min-height:44px}.datebtn b{font-weight:700}.datebtn small{margin-inline-start:auto;color:var(--mut)}
+.cal-ov{position:fixed;inset:0;z-index:60;background:#0006;display:grid;place-items:center;padding:16px}
+.cal{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:14px;width:100%;max-width:340px;box-shadow:0 20px 50px #0005}
+.cal-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.cal-hd>button{flex:none;width:38px;height:38px;border-radius:10px;border:1px solid var(--ln);background:var(--card);display:grid;place-items:center}
+.cal-sel{display:flex;gap:6px;flex:1;min-width:0}.cal-sel .fi{padding:8px 4px;min-width:0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-wd{font-size:12px;color:var(--mut);font-weight:700;padding:4px 0}
+.cal-day{aspect-ratio:1;border:0;border-radius:10px;background:none;font-size:14px;color:var(--tx)}
+.cal-day:hover{background:var(--soft)}
+.cal-day.today{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.cal-day.sel{background:var(--ac);color:#fff;font-weight:800}
+.cal-ft{display:flex;justify-content:space-between;margin-top:10px}
 .monthf{display:grid;grid-template-columns:1.5fr 1fr;gap:6px}.monthf .fi{padding:10px 6px}
 .period-switch{min-width:190px}.period-switch .seg{width:100%}
 .range-card{margin-bottom:12px}.range-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -303,16 +315,33 @@ const Bg=()=><>{[['8%','12%',46,0],['82%','8%',34,2],['15%','70%',60,1],['75%','
 let SIGNUP_IN_PROGRESS=false;
 const lastDayOf=(y,m)=>new Date(y,m,0).getDate();
 const shiftDateMonths=(d,k)=>{const m2=shiftYm(d.slice(0,7),k);const y=Number(m2.slice(0,4)),mo=Number(m2.slice(5,7));const wasLast=Number(d.slice(8,10))===lastDayOf(Number(d.slice(0,4)),Number(d.slice(5,7)));const dim=lastDayOf(y,mo);return m2+'-'+String(wasLast?dim:Math.min(Number(d.slice(8,10)),dim)).padStart(2,'0')};
-// Date picker that always shows day / month / year, whatever the browser locale is.
-function DateField({value,onChange}){
- const [y,m,d]=(value||'').split('-').map(Number);const now=new Date().getFullYear();
- const yy=y||now,mm=m||1,dd=d||1;const yrs=[];for(let i=Math.min(yy,now-6);i<=Math.max(yy,now+5);i++)yrs.push(i);
- const upd=(Y,M,D)=>onChange(Y+'-'+String(M).padStart(2,'0')+'-'+String(Math.min(D,lastDayOf(Y,M))).padStart(2,'0'));
- return <div className="datef">
-  <select className="fi" aria-label="יום" value={dd} onChange={e=>upd(yy,mm,+e.target.value)}>{Array.from({length:lastDayOf(yy,mm)},(_,i)=><option key={i+1} value={i+1}>{i+1}</option>)}</select>
-  <select className="fi" aria-label="חודש" value={mm} onChange={e=>upd(yy,+e.target.value,dd)}>{MON.map((n,i)=><option key={i} value={i+1}>{n}</option>)}</select>
-  <select className="fi" aria-label="שנה" value={yy} onChange={e=>upd(+e.target.value,mm,dd)}>{yrs.map(v=><option key={v} value={v}>{v}</option>)}</select>
- </div>;
+// Calendar popup date picker: shows dd/mm/yyyy whatever the browser locale is, Sunday-first like Israeli calendars.
+const WD=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const pad2=x=>String(x).padStart(2,'0');
+function DatePicker({value,onChange}){
+ const [open,setOpen]=useState(false);
+ const base=value||todayStr();
+ const [vy,setVy]=useState(Number(base.slice(0,4)));const [vm,setVm]=useState(Number(base.slice(5,7)));
+ const openIt=()=>{const v=value||todayStr();setVy(Number(v.slice(0,4)));setVm(Number(v.slice(5,7)));setOpen(true)};
+ useEffect(()=>{if(!open)return;const k=e=>{if(e.key==='Escape')setOpen(false)};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[open]);
+ const nav=k=>{const t=new Date(vy,vm-1+k,1);setVy(t.getFullYear());setVm(t.getMonth()+1)};
+ const first=new Date(vy,vm-1,1).getDay(),dim=lastDayOf(vy,vm),today=todayStr(),nowY=new Date().getFullYear();
+ const yrs=[];for(let i=Math.min(vy,nowY-6);i<=Math.max(vy,nowY+5);i++)yrs.push(i);
+ const pick=d=>{onChange(vy+'-'+pad2(vm)+'-'+pad2(d));setOpen(false)};
+ const shownText=value?value.split('-').reverse().join('/'):'בחר תאריך';
+ const wd=value?new Date(value+'T12:00:00').toLocaleDateString('he-IL',{weekday:'long'}):'';
+ const cells=[];for(let i=0;i<first;i++)cells.push(<span key={'b'+i}/>);
+ for(let d=1;d<=dim;d++){const iso=vy+'-'+pad2(vm)+'-'+pad2(d);cells.push(<button type="button" key={d} className={'cal-day'+(iso===value?' sel':'')+(iso===today?' today':'')} onClick={()=>pick(d)} aria-label={d+' '+MON[vm-1]+' '+vy}>{d}</button>)}
+ return <>
+  <button type="button" className="fi datebtn" onClick={openIt} aria-haspopup="dialog"><span>📅</span><b>{shownText}</b>{wd&&<small>{wd}</small>}</button>
+  {open&&ReactDOM.createPortal(<div className="cal-ov" onClick={e=>e.target===e.currentTarget&&setOpen(false)}><div className="cal" role="dialog" aria-modal="true" aria-label="בחירת תאריך">
+   <div className="cal-hd"><button type="button" onClick={()=>nav(-1)} aria-label="חודש קודם"><Chev dir="r"/></button>
+    <div className="cal-sel"><select className="fi" aria-label="חודש" value={vm} onChange={e=>setVm(+e.target.value)}>{MON.map((n,i)=><option key={i} value={i+1}>{n}</option>)}</select><select className="fi" aria-label="שנה" value={vy} onChange={e=>setVy(+e.target.value)}>{yrs.map(v=><option key={v} value={v}>{v}</option>)}</select></div>
+    <button type="button" onClick={()=>nav(1)} aria-label="חודש הבא"><Chev dir="l"/></button></div>
+   <div className="cal-grid">{WD.map(w=><span key={w} className="cal-wd">{w}</span>)}{cells}</div>
+   <div className="cal-ft"><button type="button" className="lnk" onClick={()=>{onChange(todayStr());setOpen(false)}}>היום</button><button type="button" className="lnk" onClick={()=>setOpen(false)}>סגור</button></div>
+  </div></div>,document.body)}
+ </>;
 }
 function MonthField({value,onChange}){
  const [y,m]=(value||'').split('-').map(Number);const now=new Date().getFullYear();const yy=y||now,mm=m||1;const yrs=[];for(let i=Math.min(yy,now-6);i<=Math.max(yy,now+5);i++)yrs.push(i);
@@ -580,7 +609,7 @@ function Dashboard({user}){
   {!first&&<div className="card profile-card"><h3>איך לקרוא לך? 👋</h3><div className="two"><input className="fi" placeholder="שם פרטי" value={nf} onChange={e=>setNf(e.target.value)}/><input className="fi" placeholder="שם משפחה" value={nl} onChange={e=>setNl(e.target.value)}/></div><button className="btn" style={{marginTop:10}} onClick={saveName}>שמירה</button></div>}
   {err&&<div className="err global-error" role="alert">{err}<button className="x" onClick={()=>setErr('')} aria-label="סגירת הודעה">×</button></div>}
  <div className="bar"><div className="period-switch"><div className="seg"><button type="button" className={!rangeMode?'on':''} onClick={()=>setRangeMode(false)}>חודש</button><button type="button" className={rangeMode?'on':''} onClick={enterRange}>טווח תאריכים</button></div></div>{!rangeMode&&<div className="mn"><button onClick={()=>setYm(shiftYm(ym,-1))} aria-label="חודש קודם"><Chev dir="r"/></button><span>📅 {MON[+ym.slice(5)-1]} {ym.slice(0,4)}</span><button onClick={()=>setYm(shiftYm(ym,1))} aria-label="חודש הבא"><Chev dir="l"/></button></div>}<button className="add" onClick={openAdd}>＋ תנועה חדשה</button></div>
-  {rangeMode&&<div className="card range-card"><div className="range-fields"><div><label>מתאריך</label><DateField value={rFrom} onChange={setRFrom}/></div><div><label>עד תאריך (כולל)</label><DateField value={rTo} onChange={setRTo}/></div></div>{rFrom>rTo&&<div className="err" style={{marginTop:10}}>תאריך ההתחלה מאוחר מתאריך הסיום</div>}
+  {rangeMode&&<div className="card range-card"><div className="range-fields"><div><label>מתאריך</label><DatePicker value={rFrom} onChange={setRFrom}/></div><div><label>עד תאריך (כולל)</label><DatePicker value={rTo} onChange={setRTo}/></div></div>{rFrom>rTo&&<div className="err" style={{marginTop:10}}>תאריך ההתחלה מאוחר מתאריך הסיום</div>}
    <div className="range-actions"><button type="button" className="small-btn secondary-btn" onClick={()=>shiftRange(-1)}>חודש קודם</button><button type="button" className="small-btn secondary-btn" onClick={()=>shiftRange(1)}>חודש הבא</button><button type="button" className="small-btn secondary-btn" onClick={()=>setPreset(todayStr().slice(0,7))}>החודש הנוכחי</button></div>
    <div className="range-actions"><span>מחזור חיוב שמתחיל ביום</span><input className="fi ltr" type="number" min="1" max="28" value={cycleDay} onChange={e=>setCycleDay(e.target.value)} aria-label="יום תחילת מחזור"/><button type="button" className="small-btn" onClick={applyCycle}>החל</button></div></div>}
   <div className="dashboard-customize-row"><small>התאם את לוח הבקרה למה שחשוב לך</small><button className="small-btn secondary-btn" type="button" onClick={()=>setEditingDashboard(v=>!v)}>{editingDashboard?'סיום עריכה':'⚙️ עריכת מסך הבית'}</button></div>
@@ -623,7 +652,7 @@ function Dashboard({user}){
    {form.type==='saving'&&goals.length>0&&<><label>שיוך ליעד חיסכון (לא חובה)</label><select className="fi" value={form.goal_id} onChange={e=>setForm({...form,goal_id:e.target.value})}><option value="">שיוך אוטומטי לפי קטגוריה</option>{goals.filter(g=>g.category===form.category).map(g=><option key={g.id} value={g.id}>{g.name}</option>)}</select></>}
    {newCat&&<div className="card new-category-box"><input className="fi" placeholder="שם הקטגוריה" maxLength="24" value={newCat.name} onChange={e=>setNewCat({...newCat,name:e.target.value})}/><label>בחר אייקון</label><div className="emo">{EMO.map(e=><button type="button" key={e} className={newCat.icon===e?'on':''} onClick={()=>setNewCat({...newCat,icon:e})}>{e}</button>)}</div><div className="two"><button type="button" className="btn" style={{marginTop:0}} onClick={addCat}>הוספה {newCat.icon}</button><button type="button" className="btn neutral-btn" style={{marginTop:0}} onClick={()=>setNewCat(null)}>ביטול</button></div></div>}
    <label>תיאור / הערה</label><input className="fi" placeholder="לדוגמה: קניות שבועיות, תדלוק…" value={form.note} onChange={e=>setForm({...form,note:e.target.value})}/>
-   <div className="two"><div><label>תאריך</label><DateField value={form.date} onChange={v=>setForm({...form,date:v})}/></div><div><label>אמצעי תשלום</label><select className="fi" value={form.pay} onChange={e=>setForm({...form,pay:e.target.value})}>{PAYS.map(p=><option key={p}>{p}</option>)}</select></div></div>
+   <div className="two"><div><label>תאריך</label><DatePicker value={form.date} onChange={v=>setForm({...form,date:v})}/></div><div><label>אמצעי תשלום</label><select className="fi" value={form.pay} onChange={e=>setForm({...form,pay:e.target.value})}>{PAYS.map(p=><option key={p}>{p}</option>)}</select></div></div>
    {!editingId&&form.type==='expense'&&<div className="installment-box"><label>פיצול לתשלומים</label><select className="fi" value={installments} onChange={e=>setInstallments(e.target.value)}><option value="1">תשלום אחד</option>{[2,3,4,5,6,8,10,12,18,24,36].map(n=><option key={n} value={n}>{n} תשלומים חודשיים</option>)}</select>{Number(installments)>1&&<small className="muted">כל תשלום יירשם בחודש המתאים. סכום הרכישה יחולק באופן מדויק ככל האפשר.</small>}</div>}
    <button className="btn submit-btn" disabled={busy}>{busy?'שומר…':editingId?'שמירת שינויים':'שמירת תנועה'}</button>
   </form></div></div>}
